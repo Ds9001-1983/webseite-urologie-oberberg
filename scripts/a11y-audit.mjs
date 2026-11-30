@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
-const PAGES = ["/", "/vasektomie", "/bewerbung", "/barrierefreiheit", "/impressum", "/datenschutz"];
+const PAGES = ["/", "/vasektomie", "/online-rezeption", "/online-rezeption?anliegen=rezept", "/bewerbung", "/barrierefreiheit", "/impressum", "/datenschutz"];
 
 let failures = 0;
 const fail = (msg) => {
@@ -124,6 +124,25 @@ await still.goto(BASE + "/", { waitUntil: "networkidle" });
   ? ok("Laufschrift steht bei „Bewegung reduzieren“ still")
   : fail("Laufschrift bewegt sich trotz „Bewegung reduzieren“");
 await still.close();
+
+// ---- 2c) Online-Rezeption: Fokus beim Schrittwechsel und Bedienung per Tastatur
+await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+await page.getByRole("button", { name: /ich war schon bei Ihnen/ }).click();
+await page.waitForTimeout(300); // Fokus setzt ein useEffect nach dem Rendern
+(await page.evaluate(() => document.activeElement?.tagName)) === "H2"
+  ? ok("Online-Rezeption: Fokus springt auf die Überschrift des neuen Schritts")
+  : fail("Online-Rezeption: Fokus bleibt nach dem Schrittwechsel nicht auf der Überschrift");
+await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+let erreicht = false;
+for (let i = 0; i < 40 && !erreicht; i++) {
+  await page.keyboard.press("Tab");
+  erreicht = await page.evaluate(() => (document.activeElement?.textContent ?? "").includes("ich war schon bei Ihnen"));
+}
+if (erreicht) await page.keyboard.press("Enter");
+await page.waitForTimeout(300);
+(await page.evaluate(() => document.activeElement?.textContent ?? "")).includes("bereits von uns verordnet")
+  ? ok("Online-Rezeption: Auswahl per Tab und Enter")
+  : fail("Online-Rezeption: Auswahl per Tastatur nicht möglich");
 
 // ---- 3) Zugängliche Namen aller interaktiven Elemente (Screenreader-Proxy)
 for (const path of PAGES) {
