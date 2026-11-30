@@ -133,6 +133,19 @@ leeren();
   res.status === 400 ? ok("kaputter Body: 400") : fail(`kaputter Body: ${res.status}`);
 }
 
+// 6b) Träge Bestätigung darf die Antwort nicht aufhalten (sonst Timeout → Fehleransicht → Doppelanfrage)
+leeren();
+{
+  const start = Date.now();
+  const r = await senden({ ...REZEPT, kontakt: { ...KONTAKT, email: "langsam@test.local" } });
+  const dauer = Date.now() - start;
+  await warte(400);
+  const praxis = mails().filter((x) => an(x, "praxis@test.local"));
+  r.status === 200 && dauer < 5000 && praxis.length === 1
+    ? ok(`träge Bestätigung: Antwort nach ${dauer} ms, Praxis-Mail da`)
+    : fail(`träge Bestätigung: ${r.status} nach ${dauer} ms, Praxis-Mails=${praxis.length}`);
+}
+
 // 7) SMTP-Ausfall → 502
 await falle.close();
 {

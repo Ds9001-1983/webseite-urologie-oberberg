@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { erstelleSmtpTransport, ersterWert, istSmtpKonfiguriert } from "@/lib/mail";
 import { baueBestaetigung, baueMailAnPraxis } from "@/lib/online-rezeption/mail-inhalt";
 import { GRENZEN, pruefeFotos, validiereAnfrage } from "@/lib/online-rezeption/validierung";
@@ -123,19 +123,23 @@ export async function POST(req: Request) {
   }
   console.log(`${LOG} ${anfrage.anliegen} versendet`);
 
-  // Bestätigung an den Patienten: neutral, ohne medizinischen Inhalt. Ein Fehler hier ändert nichts
-  // daran, dass die Anfrage bei der Praxis angekommen ist.
+  // Bestätigung an den Patienten: neutral, ohne medizinischen Inhalt. Läuft erst NACH der Antwort
+  // (after), damit ein träger Mailserver die Bestätigung an den Patienten nicht verzögert – sonst
+  // droht ein Timeout, der Patient sähe einen Fehler und schickte die Anfrage doppelt.
   const bestaetigung = baueBestaetigung({ name: site.name, telefon: site.phoneDisplay });
-  try {
-    await transport.sendMail({
-      from: { name: site.name, address: absender },
-      to: anfrage.kontakt.email,
-      subject: bestaetigung.betreff,
-      text: bestaetigung.text,
-    });
-  } catch (err) {
-    console.error(`${LOG} bestaetigung fehlgeschlagen: ${fehlerCode(err)}`);
-  }
+  const patientenAdresse = anfrage.kontakt.email;
+  after(async () => {
+    try {
+      await transport.sendMail({
+        from: { name: site.name, address: absender },
+        to: patientenAdresse,
+        subject: bestaetigung.betreff,
+        text: bestaetigung.text,
+      });
+    } catch (err) {
+      console.error(`${LOG} bestaetigung fehlgeschlagen: ${fehlerCode(err)}`);
+    }
+  });
 
   return antwort(200, { ok: true });
 }

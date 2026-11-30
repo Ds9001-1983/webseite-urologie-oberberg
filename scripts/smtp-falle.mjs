@@ -55,8 +55,11 @@ export function starteSmtpFalle(port, ordner) {
         } else if (befehl === "HELO") sende("250 smtp-falle");
         else if (befehl === "MAIL" || befehl === "RSET" || befehl === "NOOP") sende("250 OK");
         else if (befehl === "RCPT") {
-          empfaenger.push(zeile.slice(8).trim());
-          sende("250 OK");
+          const adresse = zeile.slice(8).trim();
+          empfaenger.push(adresse);
+          // Testhilfe: Empfänger "langsam@…" simuliert einen trägen Mailserver (25 s Verzögerung)
+          if (adresse.includes("langsam@")) setTimeout(() => sende("250 OK"), 25000);
+          else sende("250 OK");
         } else if (befehl === "DATA") {
           imData = true;
           sende("354 Ende mit <CRLF>.<CRLF>");
