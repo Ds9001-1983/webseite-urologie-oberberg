@@ -102,6 +102,7 @@ const fokus = await page.evaluate(() => document.activeElement?.id);
 fokus === "kontakt-vorname" ? ok("Fehler: Fokus auf erstem Pflichtfeld") : fail(`Fokus war auf: ${fokus}`);
 await page.locator("#kontakt-geburtsdatum").fill("31.02.1980");
 await knopf("Weiter").click();
+await page.waitForFunction(() => document.activeElement?.id === "kontakt-vorname"); // Fokus-Sprung abwarten, sonst Race mit fill()
 (await page.getByText("Bitte geben Sie das Geburtsdatum im Format TT.MM.JJJJ an.").isVisible())
   ? ok("Fehler: ungültiges Geburtsdatum")
   : fail("Geburtsdatum-Meldung fehlt");
@@ -120,6 +121,20 @@ await knopf("Weiter").click();
     ? ok("Kontaktdaten bleiben")
     : fail(`Kontaktdaten verloren (Vorname: "${vorname}", Überschrift: "${await page.locator("h2").first().textContent()}")`);
 }
+
+// 3b) Zurück-Geste (Browser/Handy) bleibt im Funnel und behält die Daten
+await page.goBack();
+await page.waitForTimeout(400);
+{
+  const imFunnel = page.url().includes("/online-rezeption");
+  const ueberschrift = await page.locator("h2").first().textContent();
+  const med = imFunnel && /Medikamente/.test(ueberschrift ?? "") ? await page.locator("#medikamente-1-name").inputValue() : "";
+  imFunnel && med === "Solifenacin 5 mg"
+    ? ok("Zurück-Geste: einen Schritt zurück, Daten bleiben")
+    : fail(`Zurück-Geste: URL ${page.url()}, Überschrift "${ueberschrift}", Medikament 2 "${med}"`);
+}
+if (!page.url().includes("/online-rezeption")) await page.goForward();
+await knopf("Weiter").click();
 
 // 4) Absenden per Doppelklick → genau eine Praxis-Mail, Foto verkleinert, Bestätigung neutral
 await knopf("Weiter").click();

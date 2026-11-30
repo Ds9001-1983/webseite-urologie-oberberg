@@ -121,6 +121,38 @@ export default function RezeptionFunnel() {
   const folge: SchrittId[] = anliegen ? FOLGE[anliegen] : ["anliegen"];
   const index = folge.indexOf(schritt);
 
+  // Zurück-Geste des Browsers bzw. Handys: Ein einzelner Platzhalter-Eintrag im Verlauf fängt sie ab
+  // und wirkt wie „Zurück“ im Funnel, statt die Seite samt aller Eingaben zu verlassen.
+  // Im Verlauf steht nur eine Markierung, nie Gesundheitsdaten.
+  const istStart = (schritt === "anliegen" && !stopp) || status === "erfolg";
+  const platzhalterRef = useRef(false);
+  const browserZurueckRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    browserZurueckRef.current = () => {
+      if (status === "senden") return;
+      if (status === "fehler") {
+        setStatus("bearbeiten");
+        return;
+      }
+      zurueck();
+    };
+  });
+  useEffect(() => {
+    if (!istStart && !platzhalterRef.current) {
+      window.history.pushState({ onlineRezeption: true }, "");
+      platzhalterRef.current = true;
+    }
+  }, [istStart, schritt, stopp, status]);
+  useEffect(() => {
+    const beiZurueck = () => {
+      if (!platzhalterRef.current) return;
+      platzhalterRef.current = false;
+      browserZurueckRef.current();
+    };
+    window.addEventListener("popstate", beiZurueck);
+    return () => window.removeEventListener("popstate", beiZurueck);
+  }, []);
+
   function gehe(ziel: SchrittId, dir: "forward" | "back") {
     setFehler({});
     setRichtung(dir);
