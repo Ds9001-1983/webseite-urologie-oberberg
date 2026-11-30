@@ -50,7 +50,7 @@ const categories: ServiceCategory[] = [
       "Regelmäßige Krebsvorsorge",
       "Blasenschwäche (Harninkontinenz)",
       "Erkrankungen der Nieren und ableitenden Harnwege",
-      "Steinerkrankungen",
+      "Steinerkrankungen: Nierensteine, Harnleitersteine, Blasensteine",
       "Hoden- und Nebenhodenerkrankungen",
       "Erkennung und Nachsorge urologischer Tumore",
       "Prostataerkrankungen",
@@ -82,7 +82,7 @@ const categories: ServiceCategory[] = [
     title: "Ambulantes Operationszentrum",
     subtitle: "In Lokalanästhesie oder in Vollnarkose",
     intro:
-      "Kleine Eingriffe, große Sorgfalt: Wir operieren ambulant – Sie sind noch am selben Tag wieder zu Hause.",
+      "Kleine Eingriffe, große Sorgfalt: Wir operieren ambulant.",
     featured: true,
     items: [
       "Vasektomie, Non-Skalpell-Technik (Sterilisation beim Mann)",

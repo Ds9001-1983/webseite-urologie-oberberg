@@ -5,7 +5,6 @@ import About from "@/components/About";
 import Team from "@/components/Team";
 import Services from "@/components/Services";
 import Hours from "@/components/Hours";
-import Karriere from "@/components/Karriere";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ScrollFX from "@/components/ScrollFX";
@@ -55,7 +54,8 @@ export default function Home() {
         <Team />
         <Services />
         <Hours />
-        <Karriere />
+        {/* Karriere-Sektion deaktiviert (Kundenwunsch 30.11.2026). Reaktivieren: Import von
+            Karriere zurück, <Karriere /> hier einsetzen, Nav-Eintrag in src/lib/site.ts ergänzen. */}
         <Contact />
       </main>
       <Footer />

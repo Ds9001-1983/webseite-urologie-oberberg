@@ -18,7 +18,7 @@ const features = [
   {
     icon: ParkingSquare,
     title: "Parkplätze",
-    text: "Kostenlose Parkplätze in unmittelbarer Nähe",
+    text: "Parkplätze in unmittelbarer Nähe",
     color: "bg-amber-50 text-amber-600",
   },
   {

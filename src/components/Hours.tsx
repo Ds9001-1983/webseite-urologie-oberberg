@@ -57,15 +57,17 @@ export default function Hours() {
                     key={h.day}
                     className="flex items-center justify-between px-6 py-4 hover:bg-cloud/50 transition-colors"
                   >
-                    <span className="text-slate-dark text-sm font-medium">
+                    <span className="text-slate-dark text-base font-semibold">
                       {h.day}
                     </span>
-                    <span className="text-muted text-sm">{h.time}</span>
+                    <span className="text-slate-dark text-base sm:text-lg font-bold tabular-nums">
+                      {h.time}
+                    </span>
                   </div>
                 ))}
               </div>
               <div className="px-6 py-4 bg-cloud/50">
-                <p className="text-muted text-xs text-center">
+                <p className="text-slate text-sm font-semibold text-center">
                   Oder nach Vereinbarung · Samstag & Sonntag geschlossen
                 </p>
               </div>

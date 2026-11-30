@@ -113,7 +113,7 @@ export default function Barrierefreiheit() {
             </h2>
             <p className="text-muted leading-relaxed">
               Unsere Praxisräume sind stufenfrei zugänglich und verfügen über
-              ein barrierefreies WC. Kostenlose Parkplätze befinden sich in
+              ein barrierefreies WC. Parkplätze befinden sich in
               unmittelbarer Nähe.
             </p>
           </section>
