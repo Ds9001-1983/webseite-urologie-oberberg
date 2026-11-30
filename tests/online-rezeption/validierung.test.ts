@@ -178,3 +178,20 @@ test("Fotos: falscher Typ, zu groß, ohne Medikament, doppelt, leer, Gesamtgrö�
   const knapp = GRENZEN.fotoBytes - 1;
   assert.notEqual(pruefeFotos([jpg("foto-0", knapp), jpg("foto-1", knapp), jpg("foto-2", knapp)], 3), null);
 });
+
+test("Geburtsdatum ohne Punkte (iPhone-Zahlentastatur) und mit anderen Trennzeichen", () => {
+  assert.equal(pruefeGeburtsdatum("01021960", HEUTE), null);
+  assert.equal(pruefeGeburtsdatum("01/02/1960", HEUTE), null);
+  assert.equal(pruefeGeburtsdatum("1-2-1960", HEUTE), null);
+  assert.equal(pruefeGeburtsdatum("01,02,1960", HEUTE), null);
+  assert.equal(pruefeGeburtsdatum("01 02 1960", HEUTE), null);
+  assert.equal(pruefeGeburtsdatum("0102196", HEUTE), MELDUNG.geburtsdatumFormat);
+  const e = validiereAnfrage(rezept({ kontakt: kontakt({ geburtsdatum: "01021960" }) }), HEUTE);
+  assert.equal(e.ok, true);
+  if (!e.ok) return;
+  assert.equal(e.anfrage.kontakt.geburtsdatum, "01.02.1960");
+});
+
+test("Telefonnummer mit Klammer am Anfang wird angenommen", () => {
+  assert.deepEqual(pruefeKontakt(kontakt({ telefon: "(02262) 12345" }), HEUTE), {});
+});

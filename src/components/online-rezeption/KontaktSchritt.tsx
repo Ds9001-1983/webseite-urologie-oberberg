@@ -87,7 +87,7 @@ export default function KontaktSchritt({
         id="kontakt-geburtsdatum"
         label="Geburtsdatum"
         pflicht
-        hinweis="Format: TT.MM.JJJJ"
+        hinweis="z. B. 01.02.1960 oder 01021960"
         fehler={fehler["kontakt.geburtsdatum"]}
       >
         {(aria) => (

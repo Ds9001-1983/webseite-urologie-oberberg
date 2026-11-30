@@ -74,7 +74,7 @@ export const GRENZEN = {
   mindestDauerMs: 5000,
 } as const;
 
-export const TELEFON_REGEX = /^[+0-9][0-9 ()\/\-.]{5,19}$/;
+export const TELEFON_REGEX = /^[+(0-9][0-9 ()\/\-.]{5,19}$/;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const MELDUNG = {
@@ -121,13 +121,26 @@ function pruefeText(
   return null;
 }
 
-/** Prüft TT.MM.JJJJ (einstellige Tage/Monate erlaubt). Liefert die Fehlermeldung oder null. */
+/**
+ * Zerlegt ein Geburtsdatum in Tag, Monat, Jahr. Erlaubt TT.MM.JJJJ mit einstelligen Tagen/Monaten,
+ * die Trennzeichen . / - , und Leerzeichen sowie 8 Ziffern ohne Trennzeichen (TTMMJJJJ) – die
+ * Zahlentastatur am iPhone hat keinen Punkt.
+ */
+function zerlegeGeburtsdatum(wert: string): [string, string, string] | null {
+  const mitTrenner = /^(\d{1,2})[./\-, ](\d{1,2})[./\-, ](\d{4})$/.exec(wert);
+  if (mitTrenner) return [mitTrenner[1], mitTrenner[2], mitTrenner[3]];
+  const ohneTrenner = /^(\d{2})(\d{2})(\d{4})$/.exec(wert);
+  if (ohneTrenner) return [ohneTrenner[1], ohneTrenner[2], ohneTrenner[3]];
+  return null;
+}
+
+/** Prüft das Geburtsdatum (Formate siehe zerlegeGeburtsdatum). Liefert die Fehlermeldung oder null. */
 export function pruefeGeburtsdatum(wert: string, heute: Date = new Date()): string | null {
-  const treffer = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(wert);
-  if (!treffer) return MELDUNG.geburtsdatumFormat;
-  const tag = Number(treffer[1]);
-  const monat = Number(treffer[2]);
-  const jahr = Number(treffer[3]);
+  const teile = zerlegeGeburtsdatum(wert);
+  if (!teile) return MELDUNG.geburtsdatumFormat;
+  const tag = Number(teile[0]);
+  const monat = Number(teile[1]);
+  const jahr = Number(teile[2]);
   const datum = new Date(Date.UTC(jahr, monat - 1, tag));
   const gueltig =
     jahr >= 1900 &&
@@ -142,7 +155,9 @@ export function pruefeGeburtsdatum(wert: string, heute: Date = new Date()): stri
 
 /** Normiert auf TT.MM.JJJJ mit führenden Nullen. Nur nach erfolgreicher Prüfung aufrufen. */
 export function normiereGeburtsdatum(wert: string): string {
-  const [tag, monat, jahr] = wert.split(".");
+  const teile = zerlegeGeburtsdatum(wert);
+  if (!teile) return wert;
+  const [tag, monat, jahr] = teile;
   return `${tag.padStart(2, "0")}.${monat.padStart(2, "0")}.${jahr}`;
 }
 
