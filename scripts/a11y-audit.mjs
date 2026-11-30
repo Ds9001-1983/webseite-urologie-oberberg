@@ -181,6 +181,26 @@ await page.waitForTimeout(300);
   f.id === "medikamente-1-name" ? ok("Medikament entfernt: Fokus auf nächstes Namensfeld") : fail(`Medikament entfernt: Fokus verloren (${f.tag} ${f.id})`);
 }
 
+// ---- 2e) Navigation bleibt bei 1024 px einzeilig (iPad quer, kleine Laptops)
+{
+  const schmal = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await schmal.goto(BASE + "/", { waitUntil: "networkidle" });
+  const nav = await schmal.evaluate(() => {
+    const links = [...document.querySelectorAll("nav a[data-nav]")];
+    const logo = document.querySelector('nav a[aria-label="Zum Seitenanfang"]')?.getBoundingClientRect();
+    const knopf = [...document.querySelectorAll("nav a")].find((a) => a.textContent?.includes("Termin anfragen"))?.getBoundingClientRect();
+    return {
+      maxLinkHoehe: Math.max(...links.map((a) => a.getBoundingClientRect().height)),
+      knopfHoehe: knopf?.height ?? 0,
+      abstandLogo: links.length && logo ? links[0].getBoundingClientRect().left - logo.right : -1,
+    };
+  });
+  nav.maxLinkHoehe <= 40 && nav.knopfHoehe <= 48 && nav.abstandLogo >= 16
+    ? ok(`Navigation einzeilig bei 1024 px (Abstand Logo ${Math.round(nav.abstandLogo)} px)`)
+    : fail(`Navigation bricht bei 1024 px um: ${JSON.stringify(nav)}`);
+  await schmal.close();
+}
+
 // ---- 3) Zugängliche Namen aller interaktiven Elemente (Screenreader-Proxy)
 for (const path of PAGES) {
   await page.goto(BASE + path, { waitUntil: "networkidle" });
