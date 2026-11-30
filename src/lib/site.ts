@@ -51,3 +51,10 @@ export const openingHoursSpec = [
   },
   { days: ["Monday"], opens: "14:30", closes: "16:00" },
 ] as const;
+
+// Online-Rezeption (Rezept/Überweisung anfordern). Für den Praxisurlaub: aktiv auf false setzen,
+// pausenhinweis füllen (z. B. "Die Online-Rezeption ist bis zum 08.01.2027 pausiert.") und deployen.
+export const onlineRezeption: { aktiv: boolean; pausenhinweis: string } = {
+  aktiv: true,
+  pausenhinweis: "",
+};
