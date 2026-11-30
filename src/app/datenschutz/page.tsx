@@ -70,16 +70,52 @@ export default function Datenschutz() {
               3. Datenerfassung auf unserer Website
             </h2>
             <h3 className="font-semibold text-slate-dark text-sm mb-2">
-              Kontaktformular
+              Hosting
             </h3>
             <p className="text-muted leading-relaxed text-sm">
-              Wenn Sie uns per Kontaktformular Anfragen zukommen lassen, werden
-              Ihre Angaben aus dem Anfrageformular inklusive der von Ihnen dort
-              angegebenen Kontaktdaten zwecks Bearbeitung der Anfrage und für den
-              Fall von Anschlussfragen bei uns gespeichert. Diese Daten geben wir
-              nicht ohne Ihre Einwilligung weiter. Die Verarbeitung der in das
-              Kontaktformular eingegebenen Daten erfolgt somit ausschließlich auf
-              Grundlage Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).
+              Diese Website wird bei der Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, USA,
+              betrieben. Beim Aufruf der Website verarbeitet Vercel technisch notwendige Daten (u.&nbsp;a.
+              IP-Adresse, Zeitpunkt und aufgerufene Seite), um die Website auszuliefern. Rechtsgrundlage ist
+              unser berechtigtes Interesse an einer sicheren und zuverlässigen Bereitstellung (Art. 6 Abs. 1
+              lit. f DSGVO). Mit Vercel besteht ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO).
+              Übermittlungen in die USA stützen sich auf den Angemessenheitsbeschluss der EU-Kommission zum
+              EU-U.S. Data Privacy Framework sowie auf Standardvertragsklauseln.
+            </p>
+
+            <h3
+              id="online-rezeption"
+              className="font-semibold text-slate-dark text-sm mb-2 mt-4 scroll-mt-24"
+            >
+              Online-Rezeption (Rezept und Überweisung anfordern)
+            </h3>
+            <p className="text-muted leading-relaxed text-sm">
+              Über unsere Online-Rezeption können Patientinnen und Patienten, die bereits bei uns in
+              Behandlung sind, ein Folgerezept oder eine Überweisung anfordern. Dabei verarbeiten wir die
+              Angaben aus dem Formular: Name, Geburtsdatum, Telefonnummer, E-Mail-Adresse, gegebenenfalls den
+              Namen der anfragenden Person, die Versicherungsart, die gewünschten Medikamente bzw. die
+              gewünschte Überweisung mit Grund oder Beschwerden, eine freiwillige Nachricht sowie freiwillig
+              hochgeladene Fotos. Dazu gehören Gesundheitsdaten im Sinne von Art. 9 DSGVO.
+            </p>
+            <p className="text-muted leading-relaxed text-sm mt-2">
+              Rechtsgrundlage ist Ihre ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a DSGVO) sowie die
+              Erforderlichkeit für Ihre ärztliche Versorgung (Art. 9 Abs. 2 lit. h DSGVO i.&nbsp;V.&nbsp;m.
+              § 22 Abs. 1 Nr. 1 lit. b BDSG).
+            </p>
+            <p className="text-muted leading-relaxed text-sm mt-2">
+              Ihre Angaben werden verschlüsselt (HTTPS) an unseren Webserver übertragen, dort nicht
+              gespeichert, sondern unmittelbar über eine verschlüsselte Verbindung als E-Mail an das Postfach
+              unserer Praxis weitergeleitet. Die Weiterleitung erfolgt über Server der Vercel Inc. in
+              Frankfurt am Main; das Praxispostfach betreibt die Alfahosting GmbH, Edmund-von-Lippmann-Straße 13-15,
+              06112 Halle (Saale). Mit beiden Dienstleistern bestehen Verträge zur Auftragsverarbeitung (Art. 28 DSGVO).
+              Fotos werden bereits auf Ihrem Gerät verkleinert; dabei werden eingebettete Zusatzdaten wie der
+              Aufnahmeort entfernt.
+            </p>
+            <p className="text-muted leading-relaxed text-sm mt-2">
+              An die angegebene E-Mail-Adresse senden wir eine kurze Eingangsbestätigung ohne medizinische
+              Inhalte. In der Praxis wird Ihre Anfrage wie andere Behandlungsunterlagen behandelt und nach der
+              ärztlichen Dokumentationspflicht aufbewahrt (§ 630f BGB). Ihre Einwilligung können Sie jederzeit
+              mit Wirkung für die Zukunft widerrufen, z.&nbsp;B. per E-Mail an {site.email} oder telefonisch
+              unter {site.phoneDisplay}.
             </p>
 
             <h3 className="font-semibold text-slate-dark text-sm mb-2 mt-4">
