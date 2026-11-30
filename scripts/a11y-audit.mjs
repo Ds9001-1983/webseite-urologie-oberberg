@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
-const PAGES = ["/", "/bewerbung", "/barrierefreiheit", "/impressum", "/datenschutz"];
+const PAGES = ["/", "/vasektomie", "/bewerbung", "/barrierefreiheit", "/impressum", "/datenschutz"];
 
 let failures = 0;
 const fail = (msg) => {
@@ -85,6 +85,45 @@ closed.inert === true && closed.expanded === "false"
   ? ok("Mobilmenü zu: inert + aria-expanded=false")
   : fail(`Mobilmenü-Zustand falsch: ${JSON.stringify(closed)}`);
 await mob.close();
+
+// ---- 2b) Laufschrift Vasektomie (WCAG 2.2.2 Pausieren, Beenden, Ausblenden)
+await page.goto(BASE + "/", { waitUntil: "networkidle" });
+const ticker = await page.evaluate(() => {
+  const link = document.querySelector('[data-ticker] a[href="/vasektomie"]');
+  const btn = document.querySelector("[data-ticker] button");
+  const track = document.querySelector(".ticker-track");
+  return {
+    linkName: link?.textContent?.trim().slice(0, 40) ?? null,
+    pressed: btn?.getAttribute("aria-pressed"),
+    btnName: btn?.getAttribute("aria-label"),
+    running: track ? getComputedStyle(track).animationPlayState : null,
+  };
+});
+ticker.linkName?.startsWith("Vasektomie-Zentrum Oberberg")
+  ? ok("Laufschrift verlinkt /vasektomie mit sprechendem Namen")
+  : fail(`Laufschrift-Link fehlt oder unbenannt: ${JSON.stringify(ticker)}`);
+ticker.pressed === "false" && ticker.btnName && ticker.running === "running"
+  ? ok("Laufschrift läuft, Pause-Knopf vorhanden (aria-pressed=false)")
+  : fail(`Laufschrift-Startzustand falsch: ${JSON.stringify(ticker)}`);
+await page.click("[data-ticker] button");
+const pausedState = await page.evaluate(() => ({
+  pressed: document.querySelector("[data-ticker] button")?.getAttribute("aria-pressed"),
+  state: getComputedStyle(document.querySelector(".ticker-track")).animationPlayState,
+}));
+pausedState.pressed === "true" && pausedState.state === "paused"
+  ? ok("Pause-Knopf hält die Laufschrift an")
+  : fail(`Pause-Knopf wirkt nicht: ${JSON.stringify(pausedState)}`);
+await page.evaluate(() => window.scrollTo(0, 600));
+await page.waitForTimeout(800);
+(await page.evaluate(() => document.querySelector("[data-ticker]")?.closest("[inert]") !== null))
+  ? ok("Laufschrift nach dem Scrollen eingeklappt und inert")
+  : fail("Laufschrift nach dem Scrollen noch fokussierbar");
+const still = await browser.newPage({ reducedMotion: "reduce" });
+await still.goto(BASE + "/", { waitUntil: "networkidle" });
+(await still.evaluate(() => getComputedStyle(document.querySelector(".ticker-track")).animationName)) === "none"
+  ? ok("Laufschrift steht bei „Bewegung reduzieren“ still")
+  : fail("Laufschrift bewegt sich trotz „Bewegung reduzieren“");
+await still.close();
 
 // ---- 3) Zugängliche Namen aller interaktiven Elemente (Screenreader-Proxy)
 for (const path of PAGES) {

@@ -160,6 +160,30 @@ nav a.nav-active::after {
   box-shadow: 0 20px 60px -15px rgba(47, 126, 120, 0.18);
 }
 
+/* Laufschrift Vasektomie (VasektomieTicker.tsx): zwei gleiche Hälften,
+   eine Hälfte weit wandern = nahtlose Schleife. Steht still bei Hover,
+   Tastaturfokus, Pause-Knopf und „Bewegung reduzieren“ (WCAG 2.2.2). */
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ticker-track {
+  animation: ticker-scroll 70s linear infinite;
+}
+
+[data-ticker]:hover .ticker-track,
+.ticker-link:focus-visible .ticker-track,
+[data-ticker][data-paused] .ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
 /* Bewerbungsfunnel: Step-Übergänge */
 @keyframes funnel-in-forward {
   from { opacity: 0; transform: translateX(28px); }
