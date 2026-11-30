@@ -144,6 +144,43 @@ await page.waitForTimeout(300);
   ? ok("Online-Rezeption: Auswahl per Tab und Enter")
   : fail("Online-Rezeption: Auswahl per Tastatur nicht möglich");
 
+// ---- 2d) Online-Rezeption: Fokus bleibt bei Foto- und Medikamenten-Aktionen erhalten (WCAG 2.4.3)
+{
+  const JPEG_1PX = Buffer.from(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==",
+    "base64"
+  );
+  const fokus = () => page.evaluate(() => ({ id: document.activeElement?.id ?? "", text: document.activeElement?.textContent?.trim() ?? "", tag: document.activeElement?.tagName }));
+  await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /ich war schon bei Ihnen/ }).click();
+  await page.getByRole("button", { name: /wurde mir hier verordnet/ }).click();
+  await page.getByRole("button", { name: /in diesem Quartal bei Ihnen eingelesen/ }).click();
+  await page.locator("#medikamente-0-foto").setInputFiles({ name: "packung.jpg", mimeType: "image/jpeg", buffer: JPEG_1PX });
+  await page.getByAltText("Foto zu Medikament 1").waitFor({ timeout: 10000 });
+  await page.waitForTimeout(200);
+  let f = await fokus();
+  f.id === "medikamente-0-foto-entfernen" ? ok("Foto hinzugefügt: Fokus auf „Foto entfernen“") : fail(`Foto hinzugefügt: Fokus verloren (${f.tag} ${f.id})`);
+  (await page.locator('[role="status"]').filter({ hasText: "Foto hinzugefügt" }).count()) > 0
+    ? ok("Foto-Status wird angesagt (role=status)")
+    : fail("Foto-Status nicht als role=status angesagt");
+  await page.locator("#medikamente-0-foto-entfernen").click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-0-foto" ? ok("Foto entfernt: Fokus auf Foto-Auswahl") : fail(`Foto entfernt: Fokus verloren (${f.tag} ${f.id})`);
+  await page.getByRole("button", { name: /weiteres Medikament/ }).click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-1-name" ? ok("Medikament hinzugefügt: Fokus auf neues Namensfeld") : fail(`Medikament hinzugefügt: Fokus verloren (${f.tag} ${f.id})`);
+  await page.getByRole("button", { name: /weiteres Medikament/ }).click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-2-name" ? ok("drittes Medikament: Fokus auf neues Namensfeld") : fail(`drittes Medikament: Fokus verloren (${f.tag} ${f.id})`);
+  await page.getByRole("button", { name: /Entfernen \(Medikament 2\)/ }).click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-1-name" ? ok("Medikament entfernt: Fokus auf nächstes Namensfeld") : fail(`Medikament entfernt: Fokus verloren (${f.tag} ${f.id})`);
+}
+
 // ---- 3) Zugängliche Namen aller interaktiven Elemente (Screenreader-Proxy)
 for (const path of PAGES) {
   await page.goto(BASE + path, { waitUntil: "networkidle" });

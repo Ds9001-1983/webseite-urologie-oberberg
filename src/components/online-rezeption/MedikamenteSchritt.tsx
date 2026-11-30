@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Camera, Plus, Trash2 } from "lucide-react";
 import Feld, { EINGABE_KLASSE } from "./Feld";
 import { verkleinereFoto } from "./foto";
@@ -28,6 +28,16 @@ export default function MedikamenteSchritt({
   setFotoFehler: (index: number, meldung: string | null) => void;
 }) {
   const [inArbeit, setInArbeit] = useState<number | null>(null);
+  const [fertig, setFertig] = useState<number | null>(null);
+  // Nach Aktionen, die das fokussierte Element entfernen, den Fokus gezielt weitergeben (WCAG 2.4.3).
+  // Ref statt State: wird im nächsten Effekt nach dem Rendern eingelöst.
+  const fokusZielRef = useRef<string | null>(null);
+  useEffect(() => {
+    const ziel = fokusZielRef.current;
+    if (!ziel) return;
+    fokusZielRef.current = null;
+    document.getElementById(ziel)?.focus();
+  });
 
   const setze = (i: number, teil: Partial<MedikamentEntwurf>) =>
     setMedikamente((alt) => alt.map((m, j) => (j === i ? { ...m, ...teil } : m)));
@@ -35,10 +45,13 @@ export default function MedikamenteSchritt({
   async function fotoGewaehlt(i: number, datei: File | undefined) {
     if (!datei) return;
     setInArbeit(i);
+    setFertig(null);
     setFotoFehler(i, null);
     try {
       const blob = await verkleinereFoto(datei);
+      fokusZielRef.current = `medikamente-${i}-foto-entfernen`;
       setze(i, { foto: blob, vorschau: URL.createObjectURL(blob) });
+      setFertig(i);
     } catch {
       setFotoFehler(i, TEXTE.fotoFehler);
     } finally {
@@ -49,12 +62,16 @@ export default function MedikamenteSchritt({
   function fotoEntfernen(i: number) {
     const url = medikamente[i]?.vorschau;
     if (url) URL.revokeObjectURL(url);
+    fokusZielRef.current = `medikamente-${i}-foto`;
+    setFertig(null);
     setze(i, { foto: null, vorschau: null });
   }
 
   function entfernen(i: number) {
     const url = medikamente[i]?.vorschau;
     if (url) URL.revokeObjectURL(url);
+    fokusZielRef.current = `medikamente-${Math.min(i, medikamente.length - 2)}-name`;
+    setFertig(null);
     setMedikamente((alt) => alt.filter((_, j) => j !== i));
   }
 
@@ -148,6 +165,7 @@ export default function MedikamenteSchritt({
                     className="w-20 h-20 rounded-xl object-cover border border-border"
                   />
                   <button
+                    id={`medikamente-${i}-foto-entfernen`}
                     type="button"
                     onClick={() => fotoEntfernen(i)}
                     className="text-primary-dark text-sm font-semibold underline underline-offset-4"
@@ -161,6 +179,7 @@ export default function MedikamenteSchritt({
                   {inArbeit === i ? "Foto wird vorbereitet …" : "Foto hinzufügen"}
                   <span className="sr-only"> zu Medikament {i + 1}</span>
                   <input
+                    id={`medikamente-${i}-foto`}
                     type="file"
                     accept="image/*"
                     className="sr-only"
@@ -172,8 +191,12 @@ export default function MedikamenteSchritt({
                   />
                 </label>
               )}
+              {/* Status für Screenreader: Vorbereitung und Erfolg werden angesagt (WCAG 4.1.3) */}
+              <p role="status" className="sr-only">
+                {inArbeit === i ? "Foto wird vorbereitet …" : fertig === i ? "Foto hinzugefügt" : ""}
+              </p>
               {fotoFehler && (
-                <p id={`medikamente-${i}-foto-fehler`} className="text-red-700 text-xs mt-1.5">
+                <p id={`medikamente-${i}-foto-fehler`} role="alert" className="text-red-700 text-xs mt-1.5">
                   {fotoFehler}
                 </p>
               )}
@@ -184,7 +207,10 @@ export default function MedikamenteSchritt({
       {medikamente.length < GRENZEN.medikamenteMax && (
         <button
           type="button"
-          onClick={() => setMedikamente((alt) => [...alt, leeresMedikament()])}
+          onClick={() => {
+            fokusZielRef.current = `medikamente-${medikamente.length}-name`;
+            setMedikamente((alt) => [...alt, leeresMedikament()]);
+          }}
           className="inline-flex items-center gap-2 text-primary-dark font-semibold text-sm"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
