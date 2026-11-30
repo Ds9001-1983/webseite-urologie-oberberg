@@ -110,7 +110,7 @@ Browser ──HTTPS──▶ POST /api/online-rezeption (Vercel-Funktion, Region
 ```
 
 - **Route `src/app/api/online-rezeption/route.ts`:**
-  - `runtime = "nodejs"`, `preferredRegion = "fra1"`
+  - `runtime = "nodejs"`, Region `fra1` für alle Funktionen über `vercel.json`
   - nimmt `multipart/form-data` entgegen
 - **Prüfregeln in einem eigenen Baustein `src/lib/online-rezeption/validierung.ts`:**
   - reine Funktionen ohne Abhängigkeiten
