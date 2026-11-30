@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# lokale Test-Mails (scripts/smtp-falle.mjs)
+.smtp-falle/
