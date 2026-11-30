@@ -37,6 +37,12 @@ export default function Footer() {
                 </a>
               ))}
               <Link
+                href="/vasektomie"
+                className="block text-white/70 hover:text-white text-sm transition-colors"
+              >
+                Vasektomie-Zentrum
+              </Link>
+              <Link
                 href="/bewerbung"
                 className="flex items-center gap-1.5 text-primary-light hover:text-white text-sm font-medium transition-colors"
               >

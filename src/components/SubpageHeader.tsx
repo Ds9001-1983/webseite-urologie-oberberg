@@ -3,7 +3,7 @@ import { ArrowLeft, Phone } from "lucide-react";
 import { LogoLockup } from "@/components/Logo";
 import { site } from "@/lib/site";
 
-export default function BewerbungHeader() {
+export default function SubpageHeader() {
   return (
     <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-border">
       <div className="max-w-5xl mx-auto px-5 sm:px-8">
