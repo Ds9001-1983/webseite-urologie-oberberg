@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import OnlineRezeptionTeaser from "@/components/OnlineRezeptionTeaser";
 import About from "@/components/About";
 import Team from "@/components/Team";
 import Services from "@/components/Services";
@@ -50,6 +51,7 @@ export default function Home() {
       <Navbar />
       <main id="main">
         <Hero />
+        <OnlineRezeptionTeaser />
         <About />
         <Team />
         <Services />

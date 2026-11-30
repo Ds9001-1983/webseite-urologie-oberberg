@@ -30,6 +30,7 @@ export const site = {
 export const phoneE164 = site.phoneHref.replace(/^tel:/, "");
 
 export const navLinks = [
+  { href: "#online-rezeption", label: "Online-Rezeption" },
   { href: "#praxis", label: "Praxis" },
   { href: "#team", label: "Team" },
   { href: "#leistungen", label: "Leistungen" },
