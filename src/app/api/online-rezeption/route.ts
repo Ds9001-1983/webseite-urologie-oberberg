@@ -17,6 +17,8 @@ export const runtime = "nodejs";
 export const maxDuration = 20;
 
 const LOG = "[online-rezeption]";
+// Logo im Mailkopf: gehostet auf der Website (public/mail/), damit es nicht als Anhang erscheint.
+const LOGO_URL = "https://www.urologie-oberberg.de/mail/logo-u-weiss.png";
 const MAX_DATEN_ZEICHEN = 20_000;
 
 function antwort(status: number, body: Record<string, unknown>) {
@@ -88,7 +90,8 @@ export async function POST(req: Request) {
   }
 
   const empfangenAm = `${new Date().toLocaleString("de-DE", { timeZone: "Europe/Berlin" })} Uhr`;
-  const mail = baueMailAnPraxis(anfrage, empfangenAm, fotos.length);
+  const fotoIndizes = fotos.map((f) => Number(f.feld.slice("foto-".length)));
+  const mail = baueMailAnPraxis(anfrage, empfangenAm, fotoIndizes, LOGO_URL);
   const absender = ersterWert(
     process.env.REZEPTION_FROM,
     process.env.BEWERBUNG_FROM,
@@ -126,7 +129,7 @@ export async function POST(req: Request) {
   // Bestätigung an den Patienten: neutral, ohne medizinischen Inhalt. Läuft erst NACH der Antwort
   // (after), damit ein träger Mailserver die Bestätigung an den Patienten nicht verzögert – sonst
   // droht ein Timeout, der Patient sähe einen Fehler und schickte die Anfrage doppelt.
-  const bestaetigung = baueBestaetigung({ name: site.name, telefon: site.phoneDisplay });
+  const bestaetigung = baueBestaetigung({ name: site.name, telefon: site.phoneDisplay }, LOGO_URL);
   const patientenAdresse = anfrage.kontakt.email;
   after(async () => {
     try {
@@ -135,6 +138,7 @@ export async function POST(req: Request) {
         to: patientenAdresse,
         subject: bestaetigung.betreff,
         text: bestaetigung.text,
+        html: bestaetigung.html,
       });
     } catch (err) {
       console.error(`${LOG} bestaetigung fehlgeschlagen: ${fehlerCode(err)}`);
