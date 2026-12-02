@@ -90,6 +90,12 @@ leeren();
     : fail("Praxis-Mail fehlt oder unvollständig");
   !/^Reply-To:/im.test(praxis ?? "") ? ok("kein Reply-To") : fail("Reply-To gesetzt");
   best && !best.includes("Tamsulosin") ? ok("Bestätigung ohne Medikament") : fail("Bestätigung fehlt oder enthält Medikament");
+  praxis?.includes("/mail/logo-u-weiss.png") && praxis.includes("Rezept-Anfrage") && /Content-Type: text\/html/i.test(praxis)
+    ? ok("Praxis-Mail im CI (HTML mit Logo)")
+    : fail("Praxis-Mail ohne CI-Gestaltung");
+  best && /Content-Type: text\/html/i.test(best) && best.includes("/mail/logo-u-weiss.png")
+    ? ok("Bestätigung im CI (HTML mit Logo)")
+    : fail("Bestätigung ohne CI-Gestaltung");
 }
 
 // 2) Überweisung → 200, 2 Mails
