@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import { erstelleSmtpTransport, istSmtpKonfiguriert } from "@/lib/mail";
 import {
   CHOICE_STEPS,
   CONTACT_PREFS,
@@ -89,21 +89,7 @@ async function sendViaSmtp(
   labels: Record<string, string>,
   meta: RequestMeta
 ): Promise<void> {
-  const port = Number(process.env.SMTP_PORT ?? 587);
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: process.env.SMTP_SECURE === "true" || port === 465,
-    ...(process.env.SMTP_USER && {
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS ?? "",
-      },
-    }),
-    connectionTimeout: 8000,
-    greetingTimeout: 8000,
-    socketTimeout: 15000,
-  });
+  const transporter = erstelleSmtpTransport();
 
   const from = process.env.BEWERBUNG_FROM ?? process.env.SMTP_USER ?? "";
   const to = (process.env.BEWERBUNG_TO ?? process.env.SMTP_USER ?? "")
@@ -188,7 +174,7 @@ export async function POST(req: Request) {
     })} Uhr (${new Date().toISOString()})`,
   };
 
-  if (process.env.SMTP_HOST) {
+  if (istSmtpKonfiguriert()) {
     try {
       await sendViaSmtp(labels, meta);
       console.log("[bewerbung] Per E-Mail versendet:", labels.Name);

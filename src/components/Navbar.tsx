@@ -40,13 +40,13 @@ export default function Navbar() {
               />
             </a>
 
-            <div className="hidden lg:flex items-center gap-10">
+            <div className="hidden lg:flex items-center gap-5 xl:gap-10">
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   data-nav
-                  className={`text-sm font-medium tracking-wide transition-colors duration-300 hover:text-primary py-2 ${
+                  className={`whitespace-nowrap text-sm font-medium tracking-wide transition-colors duration-300 hover:text-primary py-2 ${
                     scrolled ? "text-slate" : "text-white/90"
                   }`}
                 >
@@ -55,7 +55,7 @@ export default function Navbar() {
               ))}
               <a
                 href={site.phoneHref}
-                className="flex items-center gap-2 bg-primary hover:bg-primary-dark text-white font-semibold px-5 py-2.5 rounded-full text-sm transition-all duration-300 hover:shadow-lg hover:shadow-primary/25"
+                className="flex items-center gap-2 whitespace-nowrap bg-primary hover:bg-primary-dark text-white font-semibold px-4 xl:px-5 py-2.5 rounded-full text-sm transition-all duration-300 hover:shadow-lg hover:shadow-primary/25"
               >
                 <Phone className="w-3.5 h-3.5" />
                 Termin anfragen

@@ -30,6 +30,7 @@ export const site = {
 export const phoneE164 = site.phoneHref.replace(/^tel:/, "");
 
 export const navLinks = [
+  { href: "#online-rezeption", label: "Online-Rezeption" },
   { href: "#praxis", label: "Praxis" },
   { href: "#team", label: "Team" },
   { href: "#leistungen", label: "Leistungen" },
@@ -51,3 +52,10 @@ export const openingHoursSpec = [
   },
   { days: ["Monday"], opens: "14:30", closes: "16:00" },
 ] as const;
+
+// Online-Rezeption (Rezept/Überweisung anfordern). Für den Praxisurlaub: aktiv auf false setzen,
+// pausenhinweis füllen (z. B. "Die Online-Rezeption ist bis zum 08.01.2027 pausiert.") und deployen.
+export const onlineRezeption: { aktiv: boolean; pausenhinweis: string } = {
+  aktiv: true,
+  pausenhinweis: "",
+};

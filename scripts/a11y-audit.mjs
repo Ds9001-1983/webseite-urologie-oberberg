@@ -17,7 +17,7 @@ const require = createRequire(import.meta.url);
 const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
-const PAGES = ["/", "/vasektomie", "/bewerbung", "/barrierefreiheit", "/impressum", "/datenschutz"];
+const PAGES = ["/", "/vasektomie", "/online-rezeption", "/online-rezeption?anliegen=rezept", "/bewerbung", "/barrierefreiheit", "/impressum", "/datenschutz"];
 
 let failures = 0;
 const fail = (msg) => {
@@ -124,6 +124,82 @@ await still.goto(BASE + "/", { waitUntil: "networkidle" });
   ? ok("Laufschrift steht bei „Bewegung reduzieren“ still")
   : fail("Laufschrift bewegt sich trotz „Bewegung reduzieren“");
 await still.close();
+
+// ---- 2c) Online-Rezeption: Fokus beim Schrittwechsel und Bedienung per Tastatur
+await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+await page.getByRole("button", { name: /ich war schon bei Ihnen/ }).click();
+await page.waitForTimeout(300); // Fokus setzt ein useEffect nach dem Rendern
+(await page.evaluate(() => document.activeElement?.tagName)) === "H2"
+  ? ok("Online-Rezeption: Fokus springt auf die Überschrift des neuen Schritts")
+  : fail("Online-Rezeption: Fokus bleibt nach dem Schrittwechsel nicht auf der Überschrift");
+await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+let erreicht = false;
+for (let i = 0; i < 40 && !erreicht; i++) {
+  await page.keyboard.press("Tab");
+  erreicht = await page.evaluate(() => (document.activeElement?.textContent ?? "").includes("ich war schon bei Ihnen"));
+}
+if (erreicht) await page.keyboard.press("Enter");
+await page.waitForTimeout(300);
+(await page.evaluate(() => document.activeElement?.textContent ?? "")).includes("bereits von uns verordnet")
+  ? ok("Online-Rezeption: Auswahl per Tab und Enter")
+  : fail("Online-Rezeption: Auswahl per Tastatur nicht möglich");
+
+// ---- 2d) Online-Rezeption: Fokus bleibt bei Foto- und Medikamenten-Aktionen erhalten (WCAG 2.4.3)
+{
+  const JPEG_1PX = Buffer.from(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==",
+    "base64"
+  );
+  const fokus = () => page.evaluate(() => ({ id: document.activeElement?.id ?? "", text: document.activeElement?.textContent?.trim() ?? "", tag: document.activeElement?.tagName }));
+  await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: /ich war schon bei Ihnen/ }).click();
+  await page.getByRole("button", { name: /wurde mir hier verordnet/ }).click();
+  await page.getByRole("button", { name: /in diesem Quartal bei Ihnen eingelesen/ }).click();
+  await page.locator("#medikamente-0-foto").setInputFiles({ name: "packung.jpg", mimeType: "image/jpeg", buffer: JPEG_1PX });
+  await page.getByAltText("Foto zu Medikament 1").waitFor({ timeout: 10000 });
+  await page.waitForTimeout(200);
+  let f = await fokus();
+  f.id === "medikamente-0-foto-entfernen" ? ok("Foto hinzugefügt: Fokus auf „Foto entfernen“") : fail(`Foto hinzugefügt: Fokus verloren (${f.tag} ${f.id})`);
+  (await page.locator('[role="status"]').filter({ hasText: "Foto hinzugefügt" }).count()) > 0
+    ? ok("Foto-Status wird angesagt (role=status)")
+    : fail("Foto-Status nicht als role=status angesagt");
+  await page.locator("#medikamente-0-foto-entfernen").click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-0-foto" ? ok("Foto entfernt: Fokus auf Foto-Auswahl") : fail(`Foto entfernt: Fokus verloren (${f.tag} ${f.id})`);
+  await page.getByRole("button", { name: /weiteres Medikament/ }).click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-1-name" ? ok("Medikament hinzugefügt: Fokus auf neues Namensfeld") : fail(`Medikament hinzugefügt: Fokus verloren (${f.tag} ${f.id})`);
+  await page.getByRole("button", { name: /weiteres Medikament/ }).click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-2-name" ? ok("drittes Medikament: Fokus auf neues Namensfeld") : fail(`drittes Medikament: Fokus verloren (${f.tag} ${f.id})`);
+  await page.getByRole("button", { name: /Entfernen \(Medikament 2\)/ }).click();
+  await page.waitForTimeout(200);
+  f = await fokus();
+  f.id === "medikamente-1-name" ? ok("Medikament entfernt: Fokus auf nächstes Namensfeld") : fail(`Medikament entfernt: Fokus verloren (${f.tag} ${f.id})`);
+}
+
+// ---- 2e) Navigation bleibt bei 1024 px einzeilig (iPad quer, kleine Laptops)
+{
+  const schmal = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await schmal.goto(BASE + "/", { waitUntil: "networkidle" });
+  const nav = await schmal.evaluate(() => {
+    const links = [...document.querySelectorAll("nav a[data-nav]")];
+    const logo = document.querySelector('nav a[aria-label="Zum Seitenanfang"]')?.getBoundingClientRect();
+    const knopf = [...document.querySelectorAll("nav a")].find((a) => a.textContent?.includes("Termin anfragen"))?.getBoundingClientRect();
+    return {
+      maxLinkHoehe: Math.max(...links.map((a) => a.getBoundingClientRect().height)),
+      knopfHoehe: knopf?.height ?? 0,
+      abstandLogo: links.length && logo ? links[0].getBoundingClientRect().left - logo.right : -1,
+    };
+  });
+  nav.maxLinkHoehe <= 40 && nav.knopfHoehe <= 48 && nav.abstandLogo >= 16
+    ? ok(`Navigation einzeilig bei 1024 px (Abstand Logo ${Math.round(nav.abstandLogo)} px)`)
+    : fail(`Navigation bricht bei 1024 px um: ${JSON.stringify(nav)}`);
+  await schmal.close();
+}
 
 // ---- 3) Zugängliche Namen aller interaktiven Elemente (Screenreader-Proxy)
 for (const path of PAGES) {
