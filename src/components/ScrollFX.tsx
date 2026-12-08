@@ -19,6 +19,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
  *   data-hero / -bg / -title / -item / -content   Hero-Animationen
  *   data-parallax-img                     sanfter Bild-Parallax (scrub)
  *   data-counter="20" data-suffix="+"     Zähler-Animation
+ *   data-route-map > data-draw / -after   Anfahrtsskizze: Strecken einzeichnen, dann Orte/Schilder
  *   data-nav (Navbar-Links)               Scroll-Spy (.nav-active)
  */
 export default function ScrollFX() {
@@ -108,6 +109,35 @@ export default function ScrollFX() {
             scrollTrigger: { trigger: parent, start: "top 82%", once: true },
           }
         );
+      });
+
+      // Anfahrtsskizze: Strecken zeichnen sich von außen nach Wiehl ein,
+      // danach erscheinen Stationen, Autobahnschilder, Zeiten und das Ziel.
+      // Die Pfade haben pathLength="1", daher reicht Dasharray/-offset 1.
+      gsap.utils.toArray<SVGSVGElement>("[data-route-map]").forEach((map) => {
+        const linien = map.querySelectorAll("[data-draw]");
+        const danach = map.querySelectorAll("[data-draw-after]");
+        gsap
+          .timeline({
+            scrollTrigger: { trigger: map, start: "top 80%", once: true },
+          })
+          .fromTo(
+            linien,
+            { strokeDasharray: 1, strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 1.4, ease: "power2.inOut" }
+          )
+          .fromTo(
+            danach,
+            { autoAlpha: 0, scale: 0.6, transformOrigin: "50% 50%" },
+            {
+              autoAlpha: 1,
+              scale: 1,
+              duration: 0.5,
+              ease: "back.out(1.7)",
+              stagger: 0.06,
+            },
+            "-=0.4"
+          );
       });
 
       // Hero: Load-Timeline + Scroll-Parallax

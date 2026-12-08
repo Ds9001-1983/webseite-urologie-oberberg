@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, CalendarCheck, Syringe } from "lucide-react";
+import { ArrowRight, CalendarCheck, Car, Syringe } from "lucide-react";
 import AiBadge from "./AiBadge";
 import { site } from "@/lib/site";
+import { orteText } from "@/lib/anfahrt";
 
 export default function Hero() {
   return (
@@ -38,10 +39,21 @@ export default function Hero() {
             Ihre Urologie in Wiehl
           </h1>
 
-          <p data-hero-item className="text-white/75 text-lg sm:text-xl max-w-xl leading-relaxed mb-10">
+          <p data-hero-item className="text-white/75 text-lg sm:text-xl max-w-xl leading-relaxed mb-6">
             Kompetente urologische Versorgung mit modernster Diagnostik und
             individueller Betreuung — seit vielen Jahren im Oberbergischen Kreis.
           </p>
+
+          <a
+            data-hero-item
+            href="#anfahrt"
+            className="group inline-flex items-center gap-2 text-white/85 hover:text-white text-sm font-medium mb-10 underline-offset-4 hover:underline transition-colors"
+          >
+            <Car className="w-4 h-4 shrink-0" aria-hidden="true" />
+            Ca. {site.anfahrt.routen[0].minuten} Min. ab {orteText(site.anfahrt.routen[0].von.slice(0, 1))} – direkt an der{" "}
+            {site.anfahrt.autobahn}
+            <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true" />
+          </a>
 
           <div data-hero-item className="flex flex-col sm:flex-row items-start gap-4">
             <a

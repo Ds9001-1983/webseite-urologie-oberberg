@@ -23,6 +23,20 @@ export const site = {
     "Dr. med. Albert Antonyan",
     "Aleksejs Gulans",
   ],
+  // Anfahrt über die A4 (Startseite, Skizze im Kontakt-Bereich + Hero-Hinweis).
+  // Fahrzeiten am 08.12.2026 per Routenplaner geprüft: ohne Verkehr ab Köln 38,
+  // ab Bergisch Gladbach 34, ab Olpe 27, ab Siegen 34 Minuten (A45 bis Olpe, dann A4).
+  // Die Angaben runden mit Verkehr auf. Reihenfolge der Routen = Skizze (West, Olpe, Siegen).
+  // Ausfahrt bewusst nicht genannt: Aus Köln und aus Olpe führt die Route über
+  // unterschiedliche Ausfahrten. Nach dem Umzug nur anpassen, wenn die Praxis Wiehl verlässt.
+  anfahrt: {
+    autobahn: "A4",
+    routen: [
+      { von: ["Köln", "Bergisch Gladbach"], minuten: 45 },
+      { von: ["Olpe"], minuten: 30 },
+      { von: ["Siegen"], minuten: 40 },
+    ],
+  },
 } as const;
 
 // E.164 für strukturierte Daten (JSON-LD) — aus phoneHref abgeleitet, damit
