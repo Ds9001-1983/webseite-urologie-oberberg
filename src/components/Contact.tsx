@@ -1,5 +1,6 @@
 import { MapPin, Phone, Mail } from "lucide-react";
 import { site } from "@/lib/site";
+import Anfahrt from "./Anfahrt";
 
 export default function Contact() {
   return (
@@ -80,6 +81,8 @@ export default function Contact() {
               </div>
             </div>
           </div>
+
+          <Anfahrt />
 
           <div
             data-reveal
