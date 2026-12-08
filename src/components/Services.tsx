@@ -35,7 +35,7 @@ const categories: ServiceCategory[] = [
       "Blasenschwäche (Harninkontinenz)",
       "Überaktive Blase",
       "Erkrankungen der Nieren und ableitenden Harnwege",
-      "Steinerkrankungen",
+      "Steinerkrankungen: Nierensteine, Harnleitersteine, Blasensteine",
       "Erkennung und Nachsorge urologischer Tumore",
     ],
   },

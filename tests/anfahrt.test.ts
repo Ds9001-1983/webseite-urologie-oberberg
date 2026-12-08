@@ -12,14 +12,17 @@ test("orteText verbindet Orte mit Komma und „und“", () => {
 test("Anfahrtstext der Praxis nennt alle Orte, Zeiten und die A4", () => {
   assert.equal(
     anfahrtText(site.anfahrt),
-    "Sie erreichen uns bequem über die A4: aus Köln und Bergisch Gladbach in etwa 45 Minuten und aus Olpe in etwa 30 Minuten, je nach Verkehr."
+    "Sie erreichen uns bequem über die A4: aus Köln und Bergisch Gladbach in etwa 45 Minuten, aus Olpe in etwa 30 Minuten und aus Siegen in etwa 40 Minuten, je nach Verkehr."
   );
 });
 
 test("Skizze und Hero greifen auf dieselben Zeiten zu", () => {
-  const [westen, osten] = site.anfahrt.routen;
+  const [westen, olpe, siegen] = site.anfahrt.routen;
+  assert.equal(site.anfahrt.routen.length, 3);
   assert.deepEqual(westen.von, ["Köln", "Bergisch Gladbach"]);
-  assert.deepEqual(osten.von, ["Olpe"]);
+  assert.deepEqual(olpe.von, ["Olpe"]);
+  assert.deepEqual(siegen.von, ["Siegen"]);
   assert.equal(minutenKurz(westen.minuten), "ca. 45 Min.");
-  assert.equal(minutenKurz(osten.minuten), "ca. 30 Min.");
+  assert.equal(minutenKurz(olpe.minuten), "ca. 30 Min.");
+  assert.equal(minutenKurz(siegen.minuten), "ca. 40 Min.");
 });
