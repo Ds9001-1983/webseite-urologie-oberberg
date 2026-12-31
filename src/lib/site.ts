@@ -9,11 +9,8 @@ export const site = {
   phoneHref: "tel:+49226293081",
   email: "info@urologie-oberberg.de",
   vasektomieEmail: "vasektomie@urologie-oberberg.de",
-  address: {
-    street: "Hauptstraße 15",
-    zip: "51674",
-    city: "Wiehl",
-  },
+  // Die Praxisadresse steht unten in „umzug“ und kommt über praxisAdresse(),
+  // weil sie am 1. April 2027 automatisch wechselt.
   // Echtes Doctolib-Praxisprofil (samt UTM-Tracking) von der Live-Website übernommen.
   // Der URL-Slug nennt weiterhin "peter-g-nelles" — das ist Doctolibs eigene,
   // von der Praxis nicht kurzfristig änderbare Profil-Adresse.
@@ -73,3 +70,52 @@ export const onlineRezeption: { aktiv: boolean; pausenhinweis: string } = {
   aktiv: true,
   pausenhinweis: "",
 };
+
+export type Adresse = {
+  readonly zusatz: string | null;
+  readonly street: string;
+  readonly zip: string;
+  readonly city: string;
+};
+
+// Praxisumzug zum 1. April 2027. Bis zum Stichtag gilt überall die alte Adresse mit Hinweis
+// auf die neue, ab dem Stichtag schaltet die Website von selbst auf die neue Adresse um
+// (die Seiten werden stündlich neu erzeugt, siehe revalidate in src/app/layout.tsx).
+// Der Hinweis bleibt danach als „Wir sind umgezogen“ stehen, bis hinweisAktiv auf false steht.
+export const umzug: {
+  readonly hinweisAktiv: boolean;
+  readonly stichtag: string;
+  readonly stichtagText: string;
+  readonly alt: Adresse;
+  readonly neu: Adresse;
+} = {
+  hinweisAktiv: true,
+  stichtag: "2027-04-01T00:00:00+02:00", // Mitternacht in Wiehl (Sommerzeit)
+  stichtagText: "1. April 2027",
+  alt: { zusatz: null, street: "Hauptstraße 15", zip: "51674", city: "Wiehl" },
+  neu: {
+    zusatz: "MediCenter am Wiehlpark",
+    street: "Homburger Straße 9",
+    zip: "51674",
+    city: "Wiehl",
+  },
+};
+
+export function istUmgezogen(jetzt: Date = new Date()): boolean {
+  return jetzt.getTime() >= Date.parse(umzug.stichtag);
+}
+
+/** Die heute gültige Praxisadresse. Immer beim Rendern aufrufen, nie auf Modulebene ablegen. */
+export function praxisAdresse(jetzt: Date = new Date()): Adresse {
+  return istUmgezogen(jetzt) ? umzug.neu : umzug.alt;
+}
+
+/** „MediCenter am Wiehlpark, Homburger Straße 9, 51674 Wiehl“ */
+export function adresseEinzeilig(a: Adresse): string {
+  return [a.zusatz, a.street, `${a.zip} ${a.city}`].filter(Boolean).join(", ");
+}
+
+/** Google-Maps-Link, öffnet die Adresse direkt zur Navigation. */
+export function mapsUrl(a: Adresse): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(adresseEinzeilig(a))}`;
+}

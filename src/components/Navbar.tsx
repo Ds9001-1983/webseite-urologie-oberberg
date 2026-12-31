@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { Menu, X, Phone } from "lucide-react";
 import { LogoLockup } from "./Logo";
 import VasektomieTicker from "./VasektomieTicker";
 import { navLinks, site } from "@/lib/site";
 
-export default function Navbar() {
+/** hinweis: Umzugsleiste, kommt fertig vom Server (Datum wird dort geprüft) */
+export default function Navbar({ hinweis }: { hinweis?: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -18,6 +19,15 @@ export default function Navbar() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
+      {/* Umzugshinweis klappt wie die Laufschrift beim Scrollen weg */}
+      <div
+        inert={scrolled}
+        className={`grid transition-[grid-template-rows] duration-500 ease-out ${
+          scrolled ? "grid-rows-[0fr]" : "grid-rows-[1fr]"
+        }`}
+      >
+        <div className="overflow-hidden">{hinweis}</div>
+      </div>
       {/* Laufschrift nur oben auf der Seite; beim Scrollen klappt sie weg */}
       <VasektomieTicker collapsed={scrolled} />
       <nav

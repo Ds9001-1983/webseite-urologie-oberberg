@@ -15,7 +15,8 @@ import {
 import SubpageHeader from "@/components/SubpageHeader";
 import SubpageFooter from "@/components/SubpageFooter";
 import { facts, faqs, steps, unchanged } from "@/components/vasektomie/content";
-import { openingHours, phoneE164, site } from "@/lib/site";
+import { NeueAdresseAb } from "@/components/Umzug";
+import { adresseEinzeilig, openingHours, phoneE164, praxisAdresse, site, type Adresse } from "@/lib/site";
 
 const description =
   "Vasektomie (Sterilisation beim Mann) im Vasektomie-Zentrum Oberberg in Wiehl: persönliche Beratung, ambulanter Eingriff in örtlicher Betäubung mit der No-Scalpel-Methode. Termine zeitnah möglich.";
@@ -37,7 +38,7 @@ const mailHref = `mailto:${site.vasektomieEmail}?subject=${encodeURIComponent(
 
 const factIcons = [Hospital, ShieldCheck, HeartHandshake] as const;
 
-const jsonLd = {
+const jsonLd = (adresse: Adresse) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -62,9 +63,9 @@ const jsonLd = {
         email: site.vasektomieEmail,
         address: {
           "@type": "PostalAddress",
-          streetAddress: site.address.street,
-          postalCode: site.address.zip,
-          addressLocality: site.address.city,
+          streetAddress: adresse.street,
+          postalCode: adresse.zip,
+          addressLocality: adresse.city,
           addressCountry: "DE",
         },
       },
@@ -78,9 +79,10 @@ const jsonLd = {
       })),
     },
   ],
-};
+});
 
 export default function VasektomiePage() {
+  const adresse = praxisAdresse();
   return (
     <>
       <SubpageHeader />
@@ -338,8 +340,8 @@ export default function VasektomiePage() {
               <p className="text-white/70 text-sm leading-relaxed">
                 {site.legalName}
                 <br />
-                {site.address.street}, {site.address.zip} {site.address.city}
-                <br />
+                {adresseEinzeilig(adresse)}
+                <NeueAdresseAb />
                 <a href={site.phoneHref} className="text-white underline underline-offset-4 hover:text-primary-light">
                   {site.phoneDisplay}
                 </a>
@@ -355,7 +357,7 @@ export default function VasektomiePage() {
       <SubpageFooter />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(adresse)) }}
       />
     </>
   );

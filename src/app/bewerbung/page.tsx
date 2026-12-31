@@ -7,7 +7,7 @@ import QuickApply from "@/components/bewerbung/QuickApply";
 import BewerbungVorteile from "@/components/bewerbung/BewerbungVorteile";
 import BewerbungAblauf from "@/components/bewerbung/BewerbungAblauf";
 import BewerbungFaq, { faqs } from "@/components/bewerbung/BewerbungFaq";
-import { phoneE164, site } from "@/lib/site";
+import { phoneE164, praxisAdresse, site, type Adresse } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "MFA-Job in Wiehl (m/w/d) – In 60 Sekunden bewerben",
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   },
 };
 
-const jobPostingJsonLd = {
+const jobPostingJsonLd = (adresse: Adresse) => ({
   "@context": "https://schema.org",
   "@type": "JobPosting",
   title: "Medizinische Fachangestellte / MFA (m/w/d)",
@@ -50,13 +50,13 @@ const jobPostingJsonLd = {
     "@type": "Place",
     address: {
       "@type": "PostalAddress",
-      streetAddress: site.address.street,
-      postalCode: site.address.zip,
-      addressLocality: site.address.city,
+      streetAddress: adresse.street,
+      postalCode: adresse.zip,
+      addressLocality: adresse.city,
       addressCountry: "DE",
     },
   },
-};
+});
 
 const faqJsonLd = {
   "@context": "https://schema.org",
@@ -87,7 +87,7 @@ export default function BewerbungPage() {
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingJsonLd(praxisAdresse())) }}
       />
       <script
         type="application/ld+json"
