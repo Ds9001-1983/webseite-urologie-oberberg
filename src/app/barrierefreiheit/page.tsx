@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { LogoLockup } from "@/components/Logo";
-import { site } from "@/lib/site";
+import { NeueAdresseAb } from "@/components/Umzug";
+import { adresseEinzeilig, praxisAdresse, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Erklärung zur Barrierefreiheit",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function Barrierefreiheit() {
+  const adresse = praxisAdresse();
   return (
     <div className="min-h-screen bg-cloud">
       {/* Header */}
@@ -36,8 +38,7 @@ export default function Barrierefreiheit() {
             </h2>
             <p className="text-muted leading-relaxed">
               Diese Erklärung zur Barrierefreiheit gilt für die Website
-              urologie-oberberg.de der {site.legalName}, {site.address.street},{" "}
-              {site.address.zip} {site.address.city}.
+              urologie-oberberg.de der {site.legalName}, {adresseEinzeilig(adresse)}.
               <br />
               Stand dieser Erklärung: Juli 2026
             </p>
@@ -129,8 +130,8 @@ export default function Barrierefreiheit() {
               <br />
               {site.legalName}
               <br />
-              {site.address.street}, {site.address.zip} {site.address.city}
-              <br />
+              {adresseEinzeilig(adresse)}
+              <NeueAdresseAb />
               Telefon:{" "}
               <a
                 href={site.phoneHref}

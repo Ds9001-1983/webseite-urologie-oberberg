@@ -1,8 +1,10 @@
 import { MapPin, Phone, Mail } from "lucide-react";
-import { site } from "@/lib/site";
+import { praxisAdresse, site } from "@/lib/site";
+import { UmzugKarte } from "./Umzug";
 import Anfahrt from "./Anfahrt";
 
 export default function Contact() {
+  const adresse = praxisAdresse();
   return (
     <section id="kontakt" className="py-24 lg:py-36 bg-white">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
@@ -21,6 +23,7 @@ export default function Contact() {
         </div>
 
         <div className="max-w-5xl mx-auto">
+          <UmzugKarte />
           <div
             data-stagger
             className="grid grid-cols-1 md:grid-cols-3 gap-6"
@@ -35,9 +38,15 @@ export default function Contact() {
                     Adresse
                   </h3>
                   <p className="text-muted text-sm leading-relaxed">
-                    {site.address.street}
+                    {adresse.zusatz && (
+                <>
+                  {adresse.zusatz}
+                  <br />
+                </>
+              )}
+              {adresse.street}
                     <br />
-                    {site.address.zip} {site.address.city}
+                    {adresse.zip} {adresse.city}
                   </p>
                 </div>
               </div>

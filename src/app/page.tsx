@@ -9,7 +9,8 @@ import Hours from "@/components/Hours";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 import ScrollFX from "@/components/ScrollFX";
-import { openingHoursSpec, phoneE164, site } from "@/lib/site";
+import { UmzugLeiste } from "@/components/Umzug";
+import { openingHoursSpec, phoneE164, praxisAdresse, site, type Adresse } from "@/lib/site";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   },
 };
 
-const physicianJsonLd = {
+const physicianJsonLd = (adresse: Adresse) => ({
   "@context": "https://schema.org",
   "@type": "Physician",
   name: site.legalName,
@@ -32,9 +33,9 @@ const physicianJsonLd = {
   medicalSpecialty: "Urologic",
   address: {
     "@type": "PostalAddress",
-    streetAddress: site.address.street,
-    postalCode: site.address.zip,
-    addressLocality: site.address.city,
+    streetAddress: adresse.street,
+    postalCode: adresse.zip,
+    addressLocality: adresse.city,
     addressCountry: "DE",
   },
   openingHoursSpecification: openingHoursSpec.map((spec) => ({
@@ -43,12 +44,12 @@ const physicianJsonLd = {
     opens: spec.opens,
     closes: spec.closes,
   })),
-};
+});
 
 export default function Home() {
   return (
     <>
-      <Navbar />
+      <Navbar hinweis={<UmzugLeiste href="#umzug" />} />
       <main id="main">
         <Hero />
         <OnlineRezeptionTeaser />
@@ -64,7 +65,7 @@ export default function Home() {
       <ScrollFX />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(physicianJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(physicianJsonLd(praxisAdresse())) }}
       />
     </>
   );

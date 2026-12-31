@@ -16,6 +16,10 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+// Seiten stündlich neu erzeugen, damit Adresse und Umzugshinweis am Stichtag
+// ohne Deploy wechseln (umzug in src/lib/site.ts).
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {

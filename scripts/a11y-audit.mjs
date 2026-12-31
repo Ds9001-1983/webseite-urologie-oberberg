@@ -31,7 +31,7 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 // ---- 1) axe-core auf allen Seiten
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 for (const path of PAGES) {
-  await page.goto(BASE + path, { waitUntil: "networkidle" });
+  await page.goto(BASE + path, { waitUntil: "load" });
   // Scroll-Reveals triggern, damit keine opacity-0-Inhalte geprüft werden
   await page.evaluate(async () => {
     const step = window.innerHeight / 2;
@@ -61,7 +61,7 @@ for (const path of PAGES) {
 }
 
 // ---- 2) Tastatur-Checks (Startseite)
-await page.goto(BASE + "/", { waitUntil: "networkidle" });
+await page.goto(BASE + "/", { waitUntil: "load" });
 await page.keyboard.press("Tab");
 const skipText = await page.evaluate(() => document.activeElement?.textContent?.trim());
 skipText === "Zum Inhalt springen"
@@ -74,7 +74,7 @@ await page.waitForTimeout(400);
   : fail("Skip-Link springt nicht zu #main");
 
 const mob = await browser.newPage({ viewport: { width: 390, height: 844 } });
-await mob.goto(BASE + "/", { waitUntil: "networkidle" });
+await mob.goto(BASE + "/", { waitUntil: "load" });
 const closed = await mob.evaluate(() => ({
   inert: document.getElementById("mobile-menu")?.inert,
   expanded: document
@@ -87,7 +87,7 @@ closed.inert === true && closed.expanded === "false"
 await mob.close();
 
 // ---- 2b) Laufschrift Vasektomie (WCAG 2.2.2 Pausieren, Beenden, Ausblenden)
-await page.goto(BASE + "/", { waitUntil: "networkidle" });
+await page.goto(BASE + "/", { waitUntil: "load" });
 const ticker = await page.evaluate(() => {
   const link = document.querySelector('[data-ticker] a[href="/vasektomie"]');
   const btn = document.querySelector("[data-ticker] button");
@@ -119,20 +119,20 @@ await page.waitForTimeout(800);
   ? ok("Laufschrift nach dem Scrollen eingeklappt und inert")
   : fail("Laufschrift nach dem Scrollen noch fokussierbar");
 const still = await browser.newPage({ reducedMotion: "reduce" });
-await still.goto(BASE + "/", { waitUntil: "networkidle" });
+await still.goto(BASE + "/", { waitUntil: "load" });
 (await still.evaluate(() => getComputedStyle(document.querySelector(".ticker-track")).animationName)) === "none"
   ? ok("Laufschrift steht bei „Bewegung reduzieren“ still")
   : fail("Laufschrift bewegt sich trotz „Bewegung reduzieren“");
 await still.close();
 
 // ---- 2c) Online-Rezeption: Fokus beim Schrittwechsel und Bedienung per Tastatur
-await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "load" });
 await page.getByRole("button", { name: /ich war schon bei Ihnen/ }).click();
 await page.waitForTimeout(300); // Fokus setzt ein useEffect nach dem Rendern
 (await page.evaluate(() => document.activeElement?.tagName)) === "H2"
   ? ok("Online-Rezeption: Fokus springt auf die Überschrift des neuen Schritts")
   : fail("Online-Rezeption: Fokus bleibt nach dem Schrittwechsel nicht auf der Überschrift");
-await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "load" });
 let erreicht = false;
 for (let i = 0; i < 40 && !erreicht; i++) {
   await page.keyboard.press("Tab");
@@ -151,7 +151,7 @@ await page.waitForTimeout(300);
     "base64"
   );
   const fokus = () => page.evaluate(() => ({ id: document.activeElement?.id ?? "", text: document.activeElement?.textContent?.trim() ?? "", tag: document.activeElement?.tagName }));
-  await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "networkidle" });
+  await page.goto(BASE + "/online-rezeption?anliegen=rezept", { waitUntil: "load" });
   await page.getByRole("button", { name: /ich war schon bei Ihnen/ }).click();
   await page.getByRole("button", { name: /wurde mir hier verordnet/ }).click();
   await page.getByRole("button", { name: /in diesem Quartal bei Ihnen eingelesen/ }).click();
@@ -184,7 +184,7 @@ await page.waitForTimeout(300);
 // ---- 2e) Navigation bleibt bei 1024 px einzeilig (iPad quer, kleine Laptops)
 {
   const schmal = await browser.newPage({ viewport: { width: 1024, height: 768 } });
-  await schmal.goto(BASE + "/", { waitUntil: "networkidle" });
+  await schmal.goto(BASE + "/", { waitUntil: "load" });
   const nav = await schmal.evaluate(() => {
     const links = [...document.querySelectorAll("nav a[data-nav]")];
     const logo = document.querySelector('nav a[aria-label="Zum Seitenanfang"]')?.getBoundingClientRect();
@@ -203,7 +203,7 @@ await page.waitForTimeout(300);
 
 // ---- 3) Zugängliche Namen aller interaktiven Elemente (Screenreader-Proxy)
 for (const path of PAGES) {
-  await page.goto(BASE + path, { waitUntil: "networkidle" });
+  await page.goto(BASE + path, { waitUntil: "load" });
   await page.waitForTimeout(800);
   const unnamed = await page.evaluate(() => {
     const interactive = document.querySelectorAll(

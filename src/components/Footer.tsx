@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { MapPin, Phone, Mail, ArrowRight } from "lucide-react";
+import { NeueAdresseAb } from "./Umzug";
 import { LogoLockup } from "./Logo";
-import { navLinks, site } from "@/lib/site";
+import { navLinks, adresseEinzeilig, praxisAdresse, site } from "@/lib/site";
 
 export default function Footer() {
+  const adresse = praxisAdresse();
   return (
     <footer className="bg-primary-deep py-16">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
@@ -58,7 +60,10 @@ export default function Footer() {
             <div className="space-y-3">
               <div className="flex items-center gap-3 text-white/70 text-sm">
                 <MapPin className="w-4 h-4 shrink-0" />
-                {site.address.street}, {site.address.zip} {site.address.city}
+                <span>
+                  {adresseEinzeilig(adresse)}
+                  <NeueAdresseAb className="mt-1" />
+                </span>
               </div>
               <a href={site.phoneHref} className="flex items-center gap-3 text-white/70 hover:text-white text-sm transition-colors">
                 <Phone className="w-4 h-4 shrink-0" />

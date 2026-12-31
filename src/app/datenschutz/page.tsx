@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { NeueAdresseAb } from "@/components/Umzug";
 import { LogoLockup } from "@/components/Logo";
-import { site } from "@/lib/site";
+import { praxisAdresse, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Datenschutz",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function Datenschutz() {
+  const adresse = praxisAdresse();
   return (
     <div className="min-h-screen bg-cloud">
       {/* Header */}
@@ -55,9 +57,16 @@ export default function Datenschutz() {
             <p className="text-muted leading-relaxed text-sm mt-2">
               {site.legalName}
               <br />
-              {site.address.street}
+              {adresse.zusatz && (
+                <>
+                  {adresse.zusatz}
+                  <br />
+                </>
+              )}
+              {adresse.street}
               <br />
-              {site.address.zip} {site.address.city}
+              {adresse.zip} {adresse.city}
+              <NeueAdresseAb />
               <br />
               Telefon: {site.phoneDisplay}
               <br />
