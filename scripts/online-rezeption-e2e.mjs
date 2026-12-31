@@ -59,8 +59,17 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const knopf = (name) => page.getByRole("button", { name, exact: typeof name === "string" });
 
+// Nicht auf "networkidle" warten: Chrome meldet gecachte Prefetches (stale-while-revalidate) nicht
+// als fertig, das liefe in den Timeout. Stattdessen warten, bis React die Knöpfe übernommen hat.
+async function oeffne(url) {
+  await page.goto(url, { waitUntil: "load" });
+  await page.waitForFunction(() =>
+    Object.keys(document.querySelector("#main button") ?? {}).some((k) => k.startsWith("__react"))
+  );
+}
+
 async function rezeptBisKontakt() {
-  await page.goto(`${BASE}/online-rezeption?anliegen=rezept`, { waitUntil: "networkidle" });
+  await oeffne(`${BASE}/online-rezeption?anliegen=rezept`);
   await knopf(/ich war schon bei Ihnen/).click();
   await knopf(/wurde mir hier verordnet/).click();
   await knopf(/in diesem Quartal bei Ihnen eingelesen/).click();
@@ -85,7 +94,7 @@ async function sichtbar(rolle, name) {
 }
 
 // 1) Stopps für Neupatienten und neue Medikamente
-await page.goto(`${BASE}/online-rezeption?anliegen=rezept`, { waitUntil: "networkidle" });
+await oeffne(`${BASE}/online-rezeption?anliegen=rezept`);
 await knopf(/zum ersten Mal/).click();
 (await sichtbar("heading", /nur für Bestandspatienten/)) ? ok("Stopp: Neupatient") : fail("Stopp Neupatient fehlt");
 await knopf("Zurück").click();
@@ -160,7 +169,7 @@ await page.waitForTimeout(500);
 
 // 5) Überweisung über die Auswahl ohne Parameter
 leeren();
-await page.goto(`${BASE}/online-rezeption`, { waitUntil: "networkidle" });
+await oeffne(`${BASE}/online-rezeption`);
 await knopf(/Überweisung anfordern/).click();
 await knopf(/ich war schon bei Ihnen/).click();
 await page.locator("#ueberweisungZiel").fill("Radiologie, MRT der Prostata");
