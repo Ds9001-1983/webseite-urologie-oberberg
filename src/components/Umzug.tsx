@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, MapPin, Navigation } from "lucide-react";
+import { Accessibility, ArrowRight, MapPin, Navigation, ParkingSquare, Phone } from "lucide-react";
+import MediCenterBild from "./MediCenterBild";
 import { adresseEinzeilig, istUmgezogen, mapsUrl, umzug } from "@/lib/site";
 
 // Hinweise zum Praxisumzug. Bewusst Server-Komponenten: Das Datum wird beim
@@ -38,47 +39,79 @@ export function UmzugLeiste({ href }: { href: string }) {
   );
 }
 
-/** Ausführliche Karte im Kontakt-Bereich der Startseite. */
+/** Umzugs-Sektion im Kontakt-Bereich der Startseite, gestaltet wie der gedruckte Umzugsflyer. */
 export function UmzugKarte() {
   if (!umzug.hinweisAktiv) return null;
   const umgezogen = istUmgezogen();
   return (
     <div
       id="umzug"
-      className="bg-primary-deep text-white rounded-3xl p-8 sm:p-10 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-8"
+      className="rounded-3xl overflow-hidden border border-border shadow-xl shadow-primary-deep/10 mb-6"
     >
-      <div>
-        <h3 className="font-heading text-2xl sm:text-3xl mb-3">
-          {umgezogen ? "Wir sind umgezogen!" : "Wir ziehen um!"}
-        </h3>
-        <p className="text-white/80 leading-relaxed mb-5">
-          {umgezogen
-            ? `Seit dem ${umzug.stichtagText} finden Sie unsere Praxis an unserem neuen Standort:`
-            : `Ab dem ${umzug.stichtagText} finden Sie unsere Praxis an einem neuen Standort:`}
-        </p>
-        <address className="not-italic leading-relaxed">
-          <strong className="font-semibold">{umzug.neu.zusatz}</strong>
-          <br />
-          {umzug.neu.street}
-          <br />
-          {umzug.neu.zip} {umzug.neu.city}
-        </address>
+      {/* Oben wie auf dem Flyer: Petrol, große Headline, gezeichnetes MediCenter */}
+      <div className="relative bg-primary-deep text-white lg:min-h-[27rem]">
+        <div className="relative z-10 px-6 pt-8 sm:px-10 sm:pt-10 lg:max-w-lg">
+          <h3 className="font-heading text-4xl sm:text-5xl leading-none mb-4">
+            {umgezogen ? "Wir sind umgezogen!" : "Wir ziehen um!"}
+          </h3>
+          <p className="text-base sm:text-lg leading-relaxed lg:max-w-sm">
+            <strong className="font-bold">
+              {umgezogen ? "Seit dem" : "Ab dem"} {umzug.stichtagText.replaceAll(" ", "\u00a0")}
+            </strong>{" "}
+            finden Sie unsere urologische Praxis an {umgezogen ? "unserem" : "einem"} neuen Standort.
+          </p>
+        </div>
+        <MediCenterBild className="block w-full aspect-[1387/700] mt-4 -mb-px lg:m-0 lg:absolute lg:inset-x-0 lg:-bottom-px lg:aspect-[2025/700]" />
+      </div>
+
+      {/* Unten wie auf dem Flyer: Weiß mit der neuen Adresse */}
+      <div className="bg-white px-6 py-8 sm:px-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <address className="not-italic text-primary-deep">
+            <span className="block text-primary-dark text-sm font-bold tracking-[0.13em] uppercase mb-2">
+              Neue Adresse
+            </span>
+            <span className="block font-heading text-[clamp(1.25rem,6.4vw,2.25rem)] leading-tight mb-1">
+              {umzug.neu.zusatz}
+            </span>
+            <span className="block text-lg font-semibold">
+              {umzug.neu.street}, {umzug.neu.zip} {umzug.neu.city}
+            </span>
+          </address>
+          <a
+            href={mapsUrl(umzug.neu)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white font-semibold px-5 sm:px-7 py-3.5 rounded-full text-sm whitespace-nowrap transition-all duration-300 hover:shadow-lg hover:shadow-primary/25 shrink-0 sm:self-start lg:self-auto"
+          >
+            <Navigation className="w-4 h-4" aria-hidden="true" />
+            In Google Maps öffnen
+            <span className="sr-only"> (neuer Tab)</span>
+          </a>
+        </div>
+        {/* Angaben zum Gebäude laut medicenter-wiehl.de/kontakt-und-anfahrt (31.12.2026) */}
+        <ul className="flex flex-col sm:flex-row sm:flex-wrap gap-x-8 gap-y-3 border-t border-border mt-6 pt-6 text-sm font-semibold text-primary-dark">
+          <li className="flex items-center gap-2.5">
+            <ParkingSquare className="w-5 h-5 shrink-0" aria-hidden="true" />
+            Parkplätze am MediCenter
+          </li>
+          <li className="flex items-center gap-2.5">
+            <Accessibility className="w-5 h-5 shrink-0" aria-hidden="true" />
+            Barrierefrei, mit Aufzug
+          </li>
+          {!umgezogen && (
+            <li className="flex items-center gap-2.5">
+              <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
+              Telefon und Sprechzeiten bleiben gleich
+            </li>
+          )}
+        </ul>
         {!umgezogen && (
-          <p className="text-white/80 text-sm leading-relaxed mt-5">
-            Bis dahin sind wir wie gewohnt in der {umzug.alt.street} in {umzug.alt.city} für Sie da.
+          <p className="text-muted text-sm leading-relaxed mt-5">
+            Bis zum Umzug sind wir wie gewohnt in der {umzug.alt.street} in {umzug.alt.city} für Sie da.
           </p>
         )}
       </div>
-      <a
-        href={mapsUrl(umzug.neu)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center justify-center gap-2 bg-white hover:bg-cloud text-primary-deep font-semibold px-7 py-3.5 rounded-full text-sm transition-all duration-300 hover:shadow-lg shrink-0"
-      >
-        <Navigation className="w-4 h-4" aria-hidden="true" />
-        Neuen Standort ansehen
-        <span className="sr-only"> (Google Maps, öffnet in neuem Tab)</span>
-      </a>
     </div>
   );
 }
